@@ -1,0 +1,9 @@
+services:
+  server:
+    build: .
+    container_name: lab01j-resources
+    hostname: res-node
+    mem_limit: 256m
+    cpus: 1.0
+    tty: true
+    stdin_open: true

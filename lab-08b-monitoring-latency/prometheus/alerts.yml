@@ -1,0 +1,12 @@
+groups:
+  - name: latency_alerts
+    rules:
+      # Задача 3: раскомментируй правило и задай PromQL для p95 > 0.5 секунды:
+      # histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le)) > 0.5
+      # - alert: HighP95Latency
+      #   expr: ???
+      #   for: 10s
+      #   labels:
+      #     severity: warning
+      #   annotations:
+      #     summary: "High p95 latency on lab08b-app"

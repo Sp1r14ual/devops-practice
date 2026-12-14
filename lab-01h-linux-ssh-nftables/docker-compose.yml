@@ -1,0 +1,22 @@
+services:
+  prod-srv:
+    build: ./prod-srv
+    container_name: lab01h-prod-srv
+    hostname: prod-srv
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./keys/id_ed25519.pub:/tmp/ops_key.pub:ro
+    tty: true
+    stdin_open: true
+
+  workstation:
+    build: ./workstation
+    container_name: lab01h-workstation
+    hostname: workstation
+    depends_on:
+      - prod-srv
+    volumes:
+      - ./keys/id_ed25519:/tmp/raw_id_ed25519:ro
+    tty: true
+    stdin_open: true

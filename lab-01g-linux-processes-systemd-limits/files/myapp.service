@@ -1,0 +1,15 @@
+# Задача 3: исправь и дополни systemd-юнит:
+# - Укажи User=devops
+# - Исправь путь ExecStart на /usr/bin/python3 /opt/app/myapp.py
+# - Добавь Restart=on-failure и LimitNOFILE=65536
+[Unit]
+Description=My DevOps Sample App
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/python3 /opt/app/wrong.py
+
+[Install]
+WantedBy=multi-user.target

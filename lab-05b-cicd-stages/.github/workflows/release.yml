@@ -1,0 +1,26 @@
+name: Release Pipeline
+
+on:
+  push:
+    tags:
+      # Задача 3: запускать только на тегах вида v* (например, v1.0.0)
+      - "fixme"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Задача 3: настрой strategy.matrix для python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s app -p "test_*.py"
+
+  package:
+    runs-on: ubuntu-latest
+    # Задача 3: запускать только после успешного test и добавить загрузку артефакта VERSION
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Packaging version $(cat VERSION)"
+      # TODO: actions/upload-artifact@v4 для файла VERSION

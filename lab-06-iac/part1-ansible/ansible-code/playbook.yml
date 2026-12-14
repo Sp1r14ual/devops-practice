@@ -1,0 +1,16 @@
+---
+- name: Configure web servers
+  hosts: web
+  become: false
+  tasks:
+    - name: Update apt cache and install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    # Задача 2: добавь задачу создания /var/www/html/index.html
+    # с текстом "Hello from Ansible on {{ inventory_hostname }}"
+    # (подсказка: модуль ansible.builtin.copy с параметром content)
+
+    # Задача 3: добавь задачу запуска сервиса nginx (ansible.builtin.service, state: started)

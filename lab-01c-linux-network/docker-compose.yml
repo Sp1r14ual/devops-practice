@@ -1,0 +1,23 @@
+services:
+  api:
+    build: ./api
+    container_name: lab01c-api
+    hostname: api-svc
+    volumes:
+      - ./api/api.py:/opt/app/api.py
+    networks:
+      - lab01c-net
+
+  client:
+    build: ./client
+    container_name: lab01c-client
+    hostname: client-node
+    depends_on:
+      - api
+    tty: true
+    stdin_open: true
+    networks:
+      - lab01c-net
+
+networks:
+  lab01c-net:

@@ -1,0 +1,18 @@
+name: Production Blue-Green Deploy
+
+on:
+  push:
+    branches: ["main"]
+
+# Задача 3:
+# 1) Добавь concurrency (group: deploy-prod, cancel-in-progress: false)
+# 2) Добавь permissions (contents: read)
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # 3) Добавь timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy new slot
+        run: echo "Deploying to inactive slot..."

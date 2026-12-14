@@ -1,0 +1,47 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: lab08c-redis
+
+  orders:
+    build: ./orders
+    container_name: lab08c-orders
+    depends_on:
+      - redis
+    environment:
+      # Задача 2: неверное имя сервиса Redis вызывает отказ обработки заказов!
+      - REDIS_HOST=redis-wrong
+      - REDIS_PORT=6379
+
+  gateway:
+    build: ./gateway
+    container_name: lab08c-gateway
+    depends_on:
+      - orders
+    ports:
+      - "8098:8000"
+    environment:
+      - ORDERS_URL=http://orders:8001
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: lab08c-prometheus
+    ports:
+      - "9092:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: lab08c-grafana
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro

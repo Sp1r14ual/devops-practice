@@ -1,0 +1,11 @@
+groups:
+  - name: availability_alerts
+    rules:
+      # Задача 3: раскомментируй правило InstanceDown, срабатывающее при up == 0
+      # - alert: InstanceDown
+      #   expr: up == 0
+      #   for: 10s
+      #   labels:
+      #     severity: critical
+      #   annotations:
+      #     summary: "Target {{ $labels.job }} is down"

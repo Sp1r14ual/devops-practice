@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: probe-web
+  template:
+    metadata:
+      labels:
+        app: probe-web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              # Задача 1: путь /wrong-healthz отдаёт 404, поэтому Ready=0/1 и трафик не идёт!
+              path: /wrong-healthz
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe-svc
+spec:
+  selector:
+    app: probe-web
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: probe-ingress
+spec:
+  rules:
+    - host: probe.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: probe-svc
+                port:
+                  number: 80

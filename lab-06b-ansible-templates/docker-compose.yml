@@ -1,0 +1,26 @@
+services:
+  control:
+    build: ./control
+    container_name: lab06b-ansible-control
+    depends_on:
+      - web1
+      - web2
+    volumes:
+      - ./ansible-code:/ansible
+      - ./keys/id_ed25519:/root/.ssh/id_ed25519:ro
+    tty: true
+    stdin_open: true
+
+  web1:
+    build: ./target
+    container_name: lab06b-web1
+    hostname: web1
+    volumes:
+      - ./keys/id_ed25519.pub:/root/.ssh/authorized_keys:ro
+
+  web2:
+    build: ./target
+    container_name: lab06b-web2
+    hostname: web2
+    volumes:
+      - ./keys/id_ed25519.pub:/root/.ssh/authorized_keys:ro

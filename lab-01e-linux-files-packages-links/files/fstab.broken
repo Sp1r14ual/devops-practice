@@ -1,0 +1,3 @@
+# Задача 4: исправь 2 ошибки (неверный тип ФС ext99 -> ext4 и опечатка defualts -> defaults)
+# и сохрани итоговый файл как /etc/fstab
+UUID=1111-2222-3333  /mnt/data  ext99  defualts,nofail  0  2

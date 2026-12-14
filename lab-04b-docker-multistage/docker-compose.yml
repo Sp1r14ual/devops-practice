@@ -1,0 +1,22 @@
+services:
+  api:
+    image: python:3.12-alpine
+    container_name: lab04b-api
+    ports:
+      - "8089:8000"
+    volumes:
+      - ./services/api.py:/app/api.py:ro
+      # Задача 3: каталог ./data примонтирован как read-only (:ro), из-за чего запись /app/data/boot.ok падает!
+      - ./data:/app/data:ro
+    command: ["python3", "/app/api.py"]
+    # Задача 2: добавь healthcheck для проверки http://localhost:8000/health
+
+  worker:
+    image: python:3.12-alpine
+    container_name: lab04b-worker
+    # Задача 2: обычный depends_on не ждёт готовности /health — замени на condition: service_healthy
+    depends_on:
+      - api
+    volumes:
+      - ./services/worker.py:/app/worker.py:ro
+    command: ["python3", "/app/worker.py"]

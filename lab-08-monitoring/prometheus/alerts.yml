@@ -1,0 +1,11 @@
+groups:
+  - name: app_alerts
+    rules:
+      # Задача 3: раскомментируй и допиши выражение PromQL для алерта на 500-е ошибки
+      # - alert: HighErrorRate
+      #   expr: ???
+      #   for: 10s
+      #   labels:
+      #     severity: critical
+      #   annotations:
+      #     summary: "High 5xx error rate on lab08-app"

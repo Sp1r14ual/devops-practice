@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: busybox:1.36
+          # Задача 3: команда migrate_tool не существует — замени на рабочую команду миграции!
+          command: ["sh", "-c", "migrate_tool --up"]

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mem-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mem-worker
+  template:
+    metadata:
+      labels:
+        app: mem-worker
+    spec:
+      containers:
+        - name: python
+          image: python:3.12-alpine
+          command:
+            - python3
+            - -c
+            - "import time; buf = bytearray(25 * 1024 * 1024); print('allocated 25MB', flush=True); time.sleep(3600)"
+          resources:
+            requests:
+              memory: "8Mi"
+            limits:
+              # Задача 2: процесс выделяет 25MB, но лимит 10Mi вызывает OOMKilled!
+              memory: "10Mi"

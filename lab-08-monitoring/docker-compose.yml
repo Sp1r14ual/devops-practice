@@ -1,0 +1,32 @@
+services:
+  app:
+    build: ./app
+    container_name: lab08-app
+    ports:
+      - "8086:8000"
+    environment:
+      # Задача 2 (инцидент): из-за включённого CHAOS_MODE сервис отдаёт 500 ошибки!
+      - CHAOS_MODE=true
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: lab08-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: lab08-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro

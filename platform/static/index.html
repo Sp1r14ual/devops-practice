@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Bootcamp — Теория и Практика</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">&gt;_</span>
+      <div>
+        <div class="brand-title">DevOps Bootcamp</div>
+        <div class="brand-sub">Теория → Тренажёр → Живая практика</div>
+      </div>
+    </div>
+    <div class="topbar-progress">
+      <span id="global-progress-text">Прогресс: 0 / 33 лаб</span>
+      <div class="progress-bar"><div id="global-progress-fill" class="progress-fill"></div></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">Программа курса</div>
+      <nav id="curriculum-nav" class="curriculum-nav"></nav>
+    </aside>
+
+    <main class="content">
+      <div class="lesson-header">
+        <div>
+          <div id="module-crumb" class="crumb">Загрузка...</div>
+          <h1 id="lesson-title">Выберите урок</h1>
+        </div>
+        <div class="step-switcher" role="tablist">
+          <button id="tab-theory" class="step-btn active" data-step="theory">1. Теория</button>
+          <button id="tab-practice" class="step-btn" data-step="practice">2. Практика и терминал</button>
+        </div>
+      </div>
+
+      <section id="panel-theory" class="step-panel active">
+        <details class="module-overview-box">
+          <summary>Обзор теории всего модуля (конспект)</summary>
+          <div id="module-overview-body" class="prose"></div>
+        </details>
+
+        <article id="lesson-theory-body" class="card prose"></article>
+
+        <section id="nat-simulator" class="card sim-card hidden">
+          <h2>Интерактивный тренажёр: Классификация IP и пакеты через NAT</h2>
+          <p class="muted">Проверь любой IPv4-адрес или посмотри, как меняются заголовки пакета при SNAT и DNAT.</p>
+
+          <div class="sim-grid">
+            <div class="sim-box">
+              <h3>Определитель диапазона IP</h3>
+              <div class="sim-row">
+                <input id="sim-ip-input" type="text" value="10.10.20.10" placeholder="Например: 172.20.1.5 или 100.64.0.1" />
+                <button id="sim-ip-btn" class="btn btn-primary">Проверить IP</button>
+              </div>
+              <div class="sim-presets">
+                <button class="chip" data-ip="10.10.20.10">10.10.20.10</button>
+                <button class="chip" data-ip="172.30.0.50">172.30.0.50</button>
+                <button class="chip" data-ip="192.168.1.1">192.168.1.1</button>
+                <button class="chip" data-ip="100.64.1.5">100.64.1.5</button>
+                <button class="chip" data-ip="127.0.0.1">127.0.0.1</button>
+                <button class="chip" data-ip="8.8.8.8">8.8.8.8</button>
+              </div>
+              <div id="sim-ip-result" class="sim-result"></div>
+            </div>
+
+            <div class="sim-box">
+              <h3>Симулятор таблицы трансляций NAT</h3>
+              <div class="sim-row">
+                <select id="sim-nat-mode">
+                  <option value="snat">SNAT / MASQUERADE (LAN 10.10.20.10 -&gt; WAN 172.30.0.50:8080)</option>
+                  <option value="dnat">DNAT / Port Forward (WAN 172.30.0.50 -&gt; Router 172.30.0.2:9090)</option>
+                </select>
+                <button id="sim-nat-run" class="btn btn-accent">Отправить пакет</button>
+              </div>
+              <div id="sim-nat-trace" class="nat-trace"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="quiz-section" class="card">
+          <h2>Проверка понимания (перед практикой)</h2>
+          <div id="quiz-container"></div>
+          <div class="quiz-actions">
+            <button id="quiz-submit" class="btn btn-primary">Проверить ответы</button>
+            <button id="go-practice-btn" class="btn btn-accent">Перейти к практике →</button>
+          </div>
+          <div id="quiz-feedback" class="quiz-feedback"></div>
+        </section>
+      </section>
+
+      <section id="panel-practice" class="step-panel">
+        <div class="practice-toolbar card">
+          <div class="toolbar-info">
+            <span>Папка лабы: <code id="lab-dir-label">...</code></span>
+            <span id="containers-status" class="containers-status"></span>
+          </div>
+          <div class="toolbar-buttons">
+            <button id="btn-start-lab" class="btn btn-primary">▶ Запустить стенд</button>
+            <button id="btn-verify-lab" class="btn btn-accent">✓ Проверить задания</button>
+            <button id="btn-stop-lab" class="btn btn-danger">■ Остановить</button>
+          </div>
+        </div>
+
+        <div id="verify-banner" class="verify-banner hidden"></div>
+
+        <div class="practice-split">
+          <div class="practice-left">
+            <div class="card prose">
+              <div id="lab-readme-body"></div>
+            </div>
+            <div class="card prose">
+              <h3>Подсказки</h3>
+              <div id="lab-hints-body"></div>
+            </div>
+          </div>
+
+          <div class="practice-right">
+            <div class="terminal-card">
+              <div class="terminal-header">
+                <span>Интерактивный терминал</span>
+                <div class="terminal-target-wrap">
+                  <label for="terminal-target">Среда:</label>
+                  <select id="terminal-target"></select>
+                </div>
+              </div>
+              <div id="terminal-output" class="terminal-output">
+                <div class="term-dim">Нажмите «▶ Запустить стенд», затем вводите команды ниже (или используйте свой локальный терминал).</div>
+              </div>
+              <form id="terminal-form" class="terminal-input-row">
+                <span class="prompt">$</span>
+                <input id="terminal-input" type="text" autocomplete="off" placeholder="Введите команду, например: ip addr" />
+                <button type="submit" class="btn btn-primary btn-sm">Run</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+

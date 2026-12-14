@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpu-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cpu-worker
+  template:
+    metadata:
+      labels:
+        app: cpu-worker
+    spec:
+      containers:
+        - name: busybox
+          image: busybox:1.36
+          command: ["sh", "-c", "echo cpu-worker-ok && sleep 3600"]
+          resources:
+            requests:
+              # Задача 3: запрашивается 64 CPU, из-за чего под застрял в Pending!
+              cpu: "64"
+            limits:
+              cpu: "64"

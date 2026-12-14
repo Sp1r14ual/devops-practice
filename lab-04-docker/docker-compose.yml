@@ -1,0 +1,54 @@
+services:
+  worker-crash:
+    image: python:3.12-alpine
+    container_name: lab04-worker-crash
+    volumes:
+      - ./services/worker.py:/app/worker.py:ro
+    command: ["python3", "/app/worker.py"]
+    # Задача 2a: добавь нужную переменную окружения (смотри docker compose logs worker-crash)
+
+  mem-hog:
+    image: python:3.12-alpine
+    container_name: lab04-mem-hog
+    mem_limit: 16m
+    volumes:
+      - ./services/memhog.py:/app/memhog.py:ro
+    command: ["python3", "/app/memhog.py"]
+    # Задача 2b: контейнер падает с Exited (137) из-за OOM. Подними mem_limit до 128m.
+
+  store:
+    image: redis:7-alpine
+    container_name: lab04-store
+    command: ["redis-server", "--appendonly", "yes"]
+    # Задача 3a: подключи named volume redis_data:/data для сохранности данных
+    networks:
+      - private_net
+
+  api:
+    image: python:3.12-alpine
+    container_name: lab04-api
+    volumes:
+      - ./services/api.py:/app/api.py:ro
+    command: ["python3", "/app/api.py"]
+    depends_on:
+      - store
+    # Задача 3b: сейчас api видит только private_net, а frontend его не видит!
+    networks:
+      - private_net
+
+  frontend:
+    image: nginx:alpine
+    container_name: lab04-frontend
+    ports:
+      - "8083:80"
+    volumes:
+      - ./services/frontend.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - public_net
+
+networks:
+  public_net:
+    driver: bridge
+  private_net:
+    driver: bridge
+# Задача 3a: опиши здесь named volume redis_data

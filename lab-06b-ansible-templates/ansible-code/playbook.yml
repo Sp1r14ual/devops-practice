@@ -1,0 +1,13 @@
+---
+- name: Configure Nginx via Jinja2 templates and handlers
+  hosts: web
+  tasks:
+    - name: Ensure nginx is started
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+    # Задача 2 и 4: разверни /etc/nginx/sites-available/default из шаблона templates/site.conf.j2
+    # с notify: Reload nginx и tags: [config]
+
+  # Задача 3: добавь секцию handlers с Reload nginx (state: reloaded)

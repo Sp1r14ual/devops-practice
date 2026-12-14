@@ -1,0 +1,3 @@
+alpha:ok
+beta:fail
+gamma:ok

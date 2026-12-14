@@ -1,0 +1,23 @@
+services:
+  app:
+    build: ./app
+    container_name: lab04c-app
+    ports:
+      - "8090:8000"
+    # Задача 1: укажи правильный файл переменных окружения ./app.env
+    env_file:
+      - ./wrong.env
+    volumes:
+      # Задача 2: если ./config/settings.conf был создан как директория — приложение падает с IsADirectoryError!
+      - ./config/settings.conf:/etc/app/settings.conf:ro
+    # Задача 3: в Dockerfile уже есть ENTRYPOINT ["python3", "/app/cli.py"], поэтому command не должен повторять python3 /app/cli.py!
+    command: ["python3", "/app/cli.py", "--serve"]
+    restart: unless-stopped
+
+  debug-tools:
+    image: python:3.12-alpine
+    container_name: lab04c-debug
+    # Задача 4: убери конфликт порта 8090 при обычном запуске, вынеся этот сервис в profiles: ["debug"]
+    ports:
+      - "8090:8000"
+    command: ["python3", "-m", "http.server", "8000"]

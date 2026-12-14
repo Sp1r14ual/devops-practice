@@ -1,0 +1,7 @@
+services:
+  server:
+    build: .
+    container_name: lab01e-files
+    hostname: storage-node
+    tty: true
+    stdin_open: true

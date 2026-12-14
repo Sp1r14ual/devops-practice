@@ -1,0 +1,10 @@
+# Задача 2: используй переменные {{ app_port }}, {{ greeting }}, {{ inventory_hostname }}, {{ app_env }}
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        default_type text/plain;
+        return 200 "TODO: fix template\n";
+    }
+}

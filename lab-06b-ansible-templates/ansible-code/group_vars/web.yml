@@ -1,0 +1,8 @@
+---
+# Задача 1: задай правильные переменные для группы web:
+# app_port: 8080
+# app_env: production
+# greeting: "Ansible Templated"
+app_port: 9999
+app_env: dev
+greeting: "Wrong"

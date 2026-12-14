@@ -1,0 +1,20 @@
+services:
+  api-backend:
+    build: ./backend
+    container_name: lab02-backend
+    networks:
+      - webnet
+
+  proxy:
+    build: ./proxy
+    container_name: lab02-proxy
+    depends_on:
+      - api-backend
+    ports:
+      - "8081:80"
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    driver: bridge

@@ -1,0 +1,30 @@
+services:
+  backend-1:
+    build: ./backend
+    container_name: lab02c-backend-1
+    environment:
+      - BACKEND_ID=1
+    networks:
+      - webnet3
+
+  backend-2:
+    build: ./backend
+    container_name: lab02c-backend-2
+    environment:
+      - BACKEND_ID=2
+    networks:
+      - webnet3
+
+  proxy:
+    build: ./proxy
+    container_name: lab02c-proxy
+    depends_on:
+      - backend-1
+      - backend-2
+    ports:
+      - "8088:80"
+    networks:
+      - webnet3
+
+networks:
+  webnet3:

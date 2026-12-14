@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-db
+spec:
+  selector:
+    app: fake-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fake-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fake-db
+  template:
+    metadata:
+      labels:
+        app: fake-db
+    spec:
+      containers:
+        - name: db
+          image: busybox:1.36
+          command: ["sh", "-c", "nc -lk -p 5432 -e echo ok"]
+          ports:
+            - containerPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkout-app
+  template:
+    metadata:
+      labels:
+        app: checkout-app
+    spec:
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36
+          # Задача 1: initContainer ждёт несуществующий сервис postgres-wrong вместо postgres-db!
+          command: ["sh", "-c", "until nslookup postgres-wrong; do echo waiting for db; sleep 2; done"]
+      containers:
+        - name: app
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80

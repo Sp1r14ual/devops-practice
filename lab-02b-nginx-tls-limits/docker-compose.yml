@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: ./backend
+    container_name: lab02b-backend
+    networks:
+      - webnet2
+
+  proxy:
+    build: ./proxy
+    container_name: lab02b-proxy
+    depends_on:
+      - backend
+    ports:
+      - "8087:80"
+      - "8443:443"
+    networks:
+      - webnet2
+
+networks:
+  webnet2:

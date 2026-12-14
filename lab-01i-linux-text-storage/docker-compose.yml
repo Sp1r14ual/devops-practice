@@ -1,0 +1,7 @@
+services:
+  server:
+    build: .
+    container_name: lab01i-text
+    hostname: text-node
+    tty: true
+    stdin_open: true

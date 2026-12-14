@@ -1,0 +1,7 @@
+services:
+  server:
+    build: .
+    container_name: lab01-linux
+    hostname: prod-node-01
+    tty: true
+    stdin_open: true

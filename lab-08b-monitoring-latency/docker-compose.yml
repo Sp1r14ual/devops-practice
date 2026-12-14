@@ -1,0 +1,33 @@
+services:
+  app:
+    build: ./app
+    container_name: lab08b-app
+    ports:
+      - "8097:8000"
+    environment:
+      # Задача 2: из-за SLOW_DB=true запросы на /checkout тормозят ~0.8 сек!
+      - SLOW_DB=true
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: lab08b-prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: lab08b-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
