@@ -1,0 +1,56 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# === Платформа обучения (локальный прогресс) ===
+platform/progress.db
+platform/progress.db-journal
+platform/progress.db-wal
+platform/progress.db-shm
+
+# === Git-лабы (локальные песочницы setup.sh) ===
+lab-03*/workspace/
+
+# === SSH / Ansible (сгенерированные ключи и временные файлы) ===
+lab-01h-linux-ssh-nftables/keys/
+lab-06-iac/part1-ansible/keys/
+lab-06b-ansible-templates/keys/
+*.retry
+
+# === Docker-лабы (временные файлы и данные setup.sh) ===
+lab-04-docker/task1-dockerfile/big_dump.bin
+lab-04-docker/task1-dockerfile/.env
+lab-04b-docker-multistage/data/
+lab-04c-docker-compose-debug/config/
+
+# === CI/CD и секреты ===
+.env
+.env.local
+.env.ci
+
+# === Terraform ===
+.terraform/
+**/.terraform/
+.terraform.lock.hcl
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+crash.*.log
+lab-06-iac/part2-terraform/generated/
+lab-06c-terraform-modules/generated/
+
+# === ОС, редакторы и логи ===
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.log
