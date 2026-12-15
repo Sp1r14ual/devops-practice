@@ -1,5 +1,8 @@
 let currentSlug = null;
 let currentLesson = null;
+let activeTaskTabId = null;
+let taskTabsList = [];
+let taskStatuses = {};
 const cmdHistory = [];
 let histIdx = -1;
 
@@ -99,8 +102,9 @@ async function selectLesson(slug) {
   document.getElementById("module-overview-body").innerHTML = data.module.theory_overview;
   document.getElementById("lesson-theory-body").innerHTML = data.lesson.theory_html;
   document.getElementById("lab-dir-label").textContent = data.lesson.lab_dir;
-  document.getElementById("lab-readme-body").innerHTML = data.lesson.readme_html;
-  document.getElementById("lab-hints-body").innerHTML = data.lesson.hints_html;
+
+  taskStatuses = {};
+  setupPracticeTabs(data.lesson);
 
   renderContainers(data.lesson.containers);
   document.getElementById("nat-simulator").classList.toggle("hidden", data.lesson.interactive_sim !== "nat");
@@ -229,10 +233,137 @@ document.getElementById("btn-verify-lab").addEventListener("click", async (e) =>
 
   const res = await api("/api/lab/verify", "POST", { slug: currentSlug });
   vb.classList.add(res.ok ? "ok" : "fail");
-  vb.textContent = [res.stdout, res.stderr].filter(Boolean).join("\n") || `Exit code: ${res.exit_code}`;
+  const fullOut = [res.stdout, res.stderr].filter(Boolean).join("\n") || `Exit code: ${res.exit_code}`;
+  vb.textContent = fullOut;
+  updateTaskStatusesFromVerify(fullOut);
   renderContainers(res.containers);
   loadCurriculum();
   btn.disabled = false;
+});
+
+function setupPracticeTabs(lesson) {
+  const sec = lesson.practice_sections || { intro_html: "", tasks: [], extra_html: "" };
+  document.getElementById("lab-intro-body").innerHTML = sec.intro_html || "";
+
+  taskTabsList = [];
+  (sec.tasks || []).forEach((t) => {
+    const inlineHint = t.hints_html
+      ? `<div class="task-inline-hint">${t.hints_html}</div>`
+      : "";
+    taskTabsList.push({
+      id: `task-${t.num}`,
+      num: t.num,
+      label: t.tab_label,
+      html: `<h3>${t.title_html || escapeHtml(t.title)}</h3>${t.body_html}${inlineHint}`,
+    });
+  });
+
+  if (sec.extra_html) {
+    taskTabsList.push({
+      id: "extra",
+      num: null,
+      label: "Шпаргалка",
+      html: sec.extra_html,
+    });
+  }
+
+  taskTabsList.push({
+    id: "all",
+    num: null,
+    label: "Все задания",
+    html: lesson.readme_html,
+  });
+
+  if (lesson.hints_html && lesson.hints_html.trim()) {
+    taskTabsList.push({
+      id: "hints",
+      num: null,
+      label: "Все подсказки",
+      html: `<h3>Подсказки</h3>${lesson.hints_html}`,
+    });
+  }
+
+  activeTaskTabId = taskTabsList.length ? taskTabsList[0].id : null;
+  renderTaskTabs();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderTaskTabs() {
+  const tabsEl = document.getElementById("task-tabs");
+  const contentEl = document.getElementById("task-tab-content");
+  const footerEl = document.getElementById("task-nav-footer");
+  tabsEl.innerHTML = "";
+
+  if (!taskTabsList.length) {
+    contentEl.innerHTML = "";
+    footerEl.classList.add("hidden");
+    return;
+  }
+
+  taskTabsList.forEach((tab) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "task-tab-btn" + (tab.id === activeTaskTabId ? " active" : "");
+    btn.textContent = tab.label;
+
+    if (tab.num !== null && taskStatuses[tab.num]) {
+      const st = document.createElement("span");
+      st.className = "t-status " + taskStatuses[tab.num];
+      st.textContent = taskStatuses[tab.num] === "pass" ? "✓" : "✗";
+      btn.appendChild(st);
+    }
+
+    btn.addEventListener("click", () => {
+      activeTaskTabId = tab.id;
+      renderTaskTabs();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  const idx = taskTabsList.findIndex((t) => t.id === activeTaskTabId);
+  const current = taskTabsList[idx >= 0 ? idx : 0];
+  contentEl.innerHTML = current.html;
+
+  footerEl.classList.remove("hidden");
+  const prevBtn = document.getElementById("btn-prev-task");
+  const nextBtn = document.getElementById("btn-next-task");
+  prevBtn.disabled = idx <= 0;
+  nextBtn.disabled = idx >= taskTabsList.length - 1;
+}
+
+function updateTaskStatusesFromVerify(output) {
+  const nextStatuses = {};
+  output.split("\n").forEach((line) => {
+    const mPass = line.match(/^\[PASS\]\s+Задача\s+(\d+)/);
+    const mFail = line.match(/^\[FAIL\]\s+Задача\s+(\d+)/);
+    if (mPass) nextStatuses[Number(mPass[1])] = "pass";
+    if (mFail) nextStatuses[Number(mFail[1])] = "fail";
+  });
+  taskStatuses = nextStatuses;
+  renderTaskTabs();
+}
+
+document.getElementById("btn-prev-task").addEventListener("click", () => {
+  const idx = taskTabsList.findIndex((t) => t.id === activeTaskTabId);
+  if (idx > 0) {
+    activeTaskTabId = taskTabsList[idx - 1].id;
+    renderTaskTabs();
+  }
+});
+
+document.getElementById("btn-next-task").addEventListener("click", () => {
+  const idx = taskTabsList.findIndex((t) => t.id === activeTaskTabId);
+  if (idx >= 0 && idx < taskTabsList.length - 1) {
+    activeTaskTabId = taskTabsList[idx + 1].id;
+    renderTaskTabs();
+  }
 });
 
 const termInput = document.getElementById("terminal-input");

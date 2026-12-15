@@ -111,12 +111,18 @@
 
         <div class="practice-split">
           <div class="practice-left">
-            <div class="card prose">
-              <div id="lab-readme-body"></div>
-            </div>
-            <div class="card prose">
-              <h3>Подсказки</h3>
-              <div id="lab-hints-body"></div>
+            <details class="module-overview-box">
+              <summary>Быстрый старт и описание стенда</summary>
+              <div id="lab-intro-body" class="prose"></div>
+            </details>
+
+            <div class="card task-card">
+              <div id="task-tabs" class="task-tabs" role="tablist"></div>
+              <div id="task-tab-content" class="prose task-tab-content"></div>
+              <div id="task-nav-footer" class="task-nav-footer">
+                <button id="btn-prev-task" class="btn btn-secondary btn-sm">← Предыдущая</button>
+                <button id="btn-next-task" class="btn btn-primary btn-sm">Следующая задача →</button>
+              </div>
             </div>
           </div>
 

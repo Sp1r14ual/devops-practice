@@ -173,6 +173,74 @@ def render_markdown(md_text: str) -> str:
     return "\n".join(out)
 
 
+def parse_practice_sections(readme_md: str, hints_md: str) -> dict:
+    """Разбирает README.md и HINTS.md на введение, список отдельных задач и шпаргалку."""
+    norm_readme = readme_md.replace("\r\n", "\n")
+    norm_hints = hints_md.replace("\r\n", "\n")
+
+    # Извлекаем блоки <details>...</details> из HINTS.md
+    hint_blocks = re.findall(r"<details>.*?</details>", norm_hints, flags=re.DOTALL)
+    parsed_hints = []
+    for block in hint_blocks:
+        m_sum = re.search(r"<summary>(.*?)</summary>", block, flags=re.DOTALL)
+        sum_text = m_sum.group(1) if m_sum else ""
+        nums = [int(n) for n in re.findall(r"\d+", sum_text)]
+        parsed_hints.append((nums, block))
+
+    # Находим секцию "## Задания"
+    m_tasks = re.search(r"^##\s+Задания\s*$", norm_readme, flags=re.MULTILINE)
+    if not m_tasks:
+        return {
+            "intro_html": render_markdown(norm_readme),
+            "tasks": [],
+            "extra_html": "",
+        }
+
+    intro_md = norm_readme[: m_tasks.start()].strip()
+    rest_md = norm_readme[m_tasks.end() :].strip()
+
+    # Отделяем возможный завершающий раздел "## ..." (например, шпаргалка)
+    m_extra = re.search(r"^##\s+", rest_md, flags=re.MULTILINE)
+    if m_extra:
+        tasks_md = rest_md[: m_extra.start()].strip()
+        extra_md = rest_md[m_extra.start() :].strip()
+    else:
+        tasks_md = rest_md
+        extra_md = ""
+
+    # Разбиваем задачи по заголовкам "### Задача N..." (или любому "### ")
+    parts = re.split(r"(?m)(?=^###\s+)", tasks_md)
+    tasks = []
+    for idx, part in enumerate(parts, start=1):
+        part = part.strip()
+        if not part:
+            continue
+        lines = part.split("\n", 1)
+        heading = lines[0].lstrip("#").strip()
+        body_md = lines[1].strip() if len(lines) > 1 else ""
+        # Убираем замыкающие '---'
+        body_md = re.sub(r"\n---\s*$", "", body_md).strip()
+
+        m_num = re.search(r"Задача\s+(\d+)", heading)
+        task_num = int(m_num.group(1)) if m_num else idx
+
+        matched_hints = [blk for nums, blk in parsed_hints if task_num in nums]
+        tasks.append({
+            "num": task_num,
+            "tab_label": f"Задача {task_num}",
+            "title": heading,
+            "title_html": md_inline(heading),
+            "body_html": render_markdown(body_md),
+            "hints_html": render_markdown("\n\n".join(matched_hints)) if matched_hints else "",
+        })
+
+    return {
+        "intro_html": render_markdown(intro_md),
+        "tasks": tasks,
+        "extra_html": render_markdown(extra_md) if extra_md else "",
+    }
+
+
 def run_shell(cmd: str, cwd: Path, timeout: int = 90) -> dict:
     try:
         proc = subprocess.run(
@@ -270,6 +338,7 @@ class PlatformHandler(BaseHTTPRequestHandler):
             lab_path = REPO_ROOT / lsn["lab_dir"]
             readme_md = (lab_path / "README.md").read_text(encoding="utf-8") if (lab_path / "README.md").exists() else ""
             hints_md = (lab_path / "HINTS.md").read_text(encoding="utf-8") if (lab_path / "HINTS.md").exists() else ""
+            practice_sections = parse_practice_sections(readme_md, hints_md)
             prog = get_all_progress().get(slug, {"theory_done": False, "quiz_done": False, "lab_done": False})
 
             quiz_out = [
@@ -299,6 +368,7 @@ class PlatformHandler(BaseHTTPRequestHandler):
                     "targets": lsn.get("targets", ["host"]),
                     "readme_html": render_markdown(readme_md),
                     "hints_html": render_markdown(hints_md),
+                    "practice_sections": practice_sections,
                     "has_compose": (lab_path / "docker-compose.yml").exists(),
                     "containers": get_compose_status(lab_path),
                     "progress": prog,
